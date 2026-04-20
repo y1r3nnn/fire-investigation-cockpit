@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>電氣類火災調查教學駕駛艙｜115年火調班31期</title>
+<style>
+  :root {
+    --fire: #e84118;
+    --dark: #1a1a2e;
+    --mid: #16213e;
+    --panel: #0f3460;
+    --accent: #e94560;
+    --gold: #f39c12;
+    --text: #eaeaea;
+    --sub: #a0aec0;
+    --card: rgba(255,255,255,0.05);
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--dark); color: var(--text); font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--mid), var(--panel));
+    padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid var(--accent);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-left h1 { font-size: 1.1rem; color: var(--gold); }
+  .header-left p { font-size: 0.75rem; color: var(--sub); }
+  .mode-toggle { display: flex; gap: 8px; align-items: center; }
+  .mode-btn {
+    padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
+    cursor: pointer; font-size: 0.8rem; transition: all 0.2s;
+    background: transparent; color: var(--sub);
+  }
+  .mode-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* TABS */
+  .tabs {
+    display: flex; overflow-x: auto; background: var(--mid);
+    border-bottom: 1px solid var(--border); padding: 0 16px;
+  }
+  .tab {
+    padding: 12px 20px; cursor: pointer; white-space: nowrap;
+    font-size: 0.88rem; color: var(--sub); border-bottom: 3px solid transparent;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab .tab-icon { margin-right: 6px; }
+
+  /* MAIN LAYOUT */
+  .main { display: flex; height: calc(100vh - 110px); }
+  .content { flex: 1; overflow-y: auto; padding: 20px; }
+  .sidebar {
+    width: 220px; background: var(--mid); border-left: 1px solid var(--border);
+    padding: 16px; overflow-y: auto; flex-shrink: 0;
+  }
+
+  /* TOPIC SECTION */
+  .topic-section { display: none; }
+  .topic-section.active { display: block; }
+
+  .topic-header {
+    background: linear-gradient(135deg, var(--panel), var(--mid));
+    border-radius: 12px; padding: 16px 20px; margin-bottom: 20px;
+    border-left: 4px solid var(--fire);
+  }
+  .topic-header h2 { font-size: 1.3rem; color: var(--gold); margin-bottom: 4px; }
+  .topic-header p { font-size: 0.82rem; color: var(--sub); }
+
+  /* INFOGRAPHIC */
+  .infographic-container {
+    background: var(--card); border-radius: 12px; padding: 12px;
+    margin-bottom: 20px; border: 1px solid var(--border);
+  }
+  .infographic-container h3 { font-size: 0.9rem; color: var(--sub); margin-bottom: 10px; }
+  .infographic-container img {
+    width: 100%; border-radius: 8px; cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .infographic-container img:hover { transform: scale(1.01); }
+
+  /* SLIDE PLACEHOLDER */
+  .slide-placeholder {
+    background: var(--card); border: 2px dashed var(--border);
+    border-radius: 12px; padding: 40px; text-align: center;
+    margin-bottom: 20px; color: var(--sub);
+  }
+  .slide-placeholder .spinner { font-size: 2rem; animation: spin 1.5s linear infinite; display: block; margin-bottom: 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* KEY POINTS GRID */
+  .key-points { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .key-card {
+    background: var(--card); border-radius: 10px; padding: 14px;
+    border: 1px solid var(--border); border-top: 3px solid var(--fire);
+  }
+  .key-card h4 { font-size: 0.88rem; color: var(--gold); margin-bottom: 8px; }
+  .key-card ul { list-style: none; }
+  .key-card ul li { font-size: 0.8rem; color: var(--sub); padding: 3px 0; }
+  .key-card ul li::before { content: '▸ '; color: var(--fire); }
+
+  /* QUIZ */
+  .quiz-section { background: var(--card); border-radius: 12px; padding: 16px; border: 1px solid var(--border); }
+  .quiz-section h3 { font-size: 0.95rem; color: var(--gold); margin-bottom: 14px; }
+  .quiz-item { margin-bottom: 16px; }
+  .quiz-item p { font-size: 0.85rem; margin-bottom: 8px; line-height: 1.5; }
+  .quiz-options { display: flex; flex-direction: column; gap: 6px; }
+  .quiz-opt {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; cursor: pointer;
+    font-size: 0.8rem; text-align: left; color: var(--text);
+    transition: all 0.15s;
+  }
+  .quiz-opt:hover { background: rgba(255,255,255,0.1); border-color: var(--gold); }
+  .quiz-opt.correct { background: rgba(39,174,96,0.25); border-color: #27ae60; color: #2ecc71; }
+  .quiz-opt.wrong { background: rgba(231,76,60,0.25); border-color: #e74c3c; color: #e74c3c; }
+  .quiz-hint { font-size: 0.78rem; color: var(--sub); margin-top: 6px; padding: 6px 10px; background: rgba(255,255,255,0.03); border-radius: 6px; display: none; }
+
+  /* SIDEBAR TOOLS */
+  .tool-section { margin-bottom: 20px; }
+  .tool-section h4 { font-size: 0.78rem; color: var(--sub); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .tool-btn {
+    display: block; width: 100%; padding: 8px 10px; margin-bottom: 6px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); font-size: 0.8rem; cursor: pointer; text-align: left;
+    transition: all 0.15s;
+  }
+  .tool-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .tool-btn.active { background: rgba(243,156,18,0.15); border-color: var(--gold); color: var(--gold); }
+
+  /* TIMER */
+  #timer-display {
+    font-size: 2rem; font-weight: bold; text-align: center;
+    color: var(--gold); padding: 10px; background: var(--card);
+    border-radius: 10px; margin-bottom: 8px; font-variant-numeric: tabular-nums;
+  }
+  #timer-display.warn { color: var(--fire); animation: pulse 0.5s infinite alternate; }
+  @keyframes pulse { from { opacity: 1; } to { opacity: 0.5; } }
+  .timer-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+
+  /* DICE */
+  #dice-display {
+    font-size: 1.8rem; font-weight: bold; text-align: center;
+    color: var(--accent); padding: 10px; background: var(--card);
+    border-radius: 10px; margin-bottom: 8px;
+  }
+  .dice-input { display: flex; gap: 4px; margin-bottom: 6px; }
+  .dice-input input {
+    flex: 1; padding: 6px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text); font-size: 0.8rem; text-align: center;
+  }
+
+  /* DRAWING CANVAS */
+  #draw-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 200; display: none; cursor: crosshair;
+  }
+  #draw-overlay canvas { width: 100%; height: 100%; }
+  #draw-toolbar {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--mid); border: 1px solid var(--border); border-radius: 30px;
+    padding: 8px 16px; display: flex; gap: 10px; align-items: center; z-index: 201;
+  }
+  .color-dot { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: border-color 0.15s; }
+  .color-dot.active { border-color: white; }
+  #draw-toolbar button {
+    padding: 4px 12px; border-radius: 15px; border: 1px solid var(--border);
+    background: transparent; color: var(--text); font-size: 0.78rem; cursor: pointer;
+  }
+  #draw-toolbar button:hover { border-color: var(--gold); color: var(--gold); }
+  #pen-size { width: 60px; }
+
+  /* LIGHTBOX */
+  #lightbox {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92);
+    z-index: 300; justify-content: center; align-items: center; cursor: zoom-out;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 95vw; max-height: 95vh; border-radius: 8px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .key-points { grid-template-columns: 1fr; }
+  }
+  .student-mode .quiz-section { display: none; }
+
+  /* NOTEBOOKLM LINK */
+  .nlm-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.78rem; color: var(--sub); text-decoration: none;
+    padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px;
+    margin-bottom: 14px; transition: all 0.15s;
+  }
+  .nlm-link:hover { border-color: var(--gold); color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <h1>🔥 電氣類火災調查教學駕駛艙</h1>
+    <p>115年 火災原因調查鑑定訓練班第31期</p>
+  </div>
+  <div class="mode-toggle">
+    <button class="mode-btn active" onclick="setMode('teacher')">教師模式</button>
+    <button class="mode-btn" onclick="setMode('student')">學生模式</button>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showTopic(0)"><span class="tab-icon">⚡</span>電氣火災鑑識</div>
+  <div class="tab" onclick="showTopic(1)"><span class="tab-icon">🔋</span>鋰電池火災調查</div>
+  <div class="tab" onclick="showTopic(2)"><span class="tab-icon">☀️</span>太陽光電火災調查</div>
+  <div class="tab" onclick="showTopic(3)"><span class="tab-icon">🚗</span>電動車構造與調查</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+<div class="content" id="content">
+
+  <!-- TOPIC 1: 電氣火災 -->
+  <div class="topic-section active" id="topic-0">
+    <div class="topic-header">
+      <h2>⚡ 電氣火災鑑識要領</h2>
+      <p>講師：朱少龍 ｜ 火調基礎班31期 ｜ 核心法規：電業法、用戶用電設備裝置規則</p>
+    </div>
+    <a class="nlm-link" href="https://notebooklm.google.com/notebook/72726958-d657-40ea-8dd5-03665d6f4485" target="_blank">📓 開啟 NotebookLM 筆記本</a>
+
+    <div class="infographic-container">
+      <h3>📊 資訊圖表</h3>
+      <img src="images/01_電氣火災鑑識.jpg" alt="電氣火災鑑識要領資訊圖表" onclick="openLightbox(this.src)">
+    </div>
+
+    <div class="key-points">
+      <div class="key-card">
+        <h4>🔴 電氣火災六大原因</h4>
+        <ul>
+          <li>短路（導線絕緣破損）</li>
+          <li>過載（超過安全電流）</li>
+          <li>漏電起痕（Tracking）</li>
+          <li>接觸不良（接觸電阻↑）</li>
+          <li>靜電放電</li>
+          <li>電弧放電</li>
+        </ul>
+      </div>
+      <div class="key-card">
+        <h4>🛡️ 保護裝置比較</h4>
+        <ul>
+          <li>NFB：電流大小觸發（過載/短路）</li>
+          <li>漏電斷路器：電流不平衡觸發</li>
+          <li>AFCI：電弧特徵辨識觸發</li>
+          <li>NFB未跳脫≠無電氣故障</li>
+        </ul>
+      </div>
+      <div class="key-card">
+        <h4>🔍 現場鑑識流程</h4>
+        <ul>
+          <li>① 電路狀態確認（分路配置）</li>
+          <li>② 電源規格確認</li>
+          <li>③ NFB 狀態確認（ON/OFF/TRIP）</li>
+          <li>④ 電氣痕跡分析（Tracking/熔痕）</li>
+          <li>⑤ X 射線分析延伸燃燒路徑</li>
+        </ul>
+      </div>
+      <div class="key-card">
+        <h4>⚠️ 熔痕判斷要點</h4>
+        <ul>
+          <li>一次熔痕：短路引起火災</li>
+          <li>二次熔痕：火災後才短路</li>
+          <li>Tracking：絕緣劣化/污染造成</li>
+          <li>結晶狀熔珠 → 短路引發</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="quiz-section">
+      <h3>📝 形成性評量</h3>
+      <div class="quiz-item">
+        <p>① 電弧故障斷路器（AFCI）與無熔線斷路器（NFB）最主要的差異為何？</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, 'AFCI 靠電流大小觸發；NFB 靠電弧特徵辨識，兩者剛好相反。')">A. AFCI 靠電流大小觸發，NFB 靠電弧特徵辨識</button>
+          <button class="quiz-opt" onclick="answer(this, true, 'NFB靠電流大小觸發（過載/短路），AFCI靠微處理器辨識電弧特徵，能偵測NFB無法感應的低能量電弧，是更有效的電弧保護。')">B. NFB 靠電流大小觸發，AFCI 靠電弧特徵辨識</button>
+          <button class="quiz-opt" onclick="answer(this, false, '兩者功能不同，不可互相替代。')">C. 兩者功能相同，可互相替代</button>
+          <button class="quiz-opt" onclick="answer(this, false, 'AFCI 的保護能力比 NFB 更廣，能偵測 NFB 無法感應的電弧故障。')">D. AFCI 只保護浴室、廚房等特殊場所</button>
+        </div>
+        <div class="quiz-hint"></div>
+      </div>
+      <div class="quiz-item">
+        <p>② 現場電弧熔痕分析中，「一次熔痕」與「二次熔痕」的根本差異為何？</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, '一次/二次熔痕的判斷與電壓高低無關，與火災發生順序有關。')">A. 一次熔痕電壓較高，二次熔痕電壓較低</button>
+          <button class="quiz-opt" onclick="answer(this, true, '一次熔痕是短路產生高熱引起火災的原因；二次熔痕是火災高溫已延燒到電氣設備後才發生短路，是結果不是原因。')">B. 一次熔痕是火災起因（短路引火），二次熔痕是火災結果（延燒後才短路）</button>
+          <button class="quiz-opt" onclick="answer(this, false, '熔痕的位置與一次/二次無直接關聯。')">C. 一次熔痕在主幹線，二次熔痕在分路</button>
+          <button class="quiz-opt" onclick="answer(this, false, '兩者均可出現在同一場所，差異在於時間順序。')">D. 一次熔痕只出現在起火點，二次熔痕只出現在延燒點</button>
+        </div>
+        <div class="quiz-hint"></div>
+      </div>
+      <div class="quiz-item">
+        <p>③ 廚房、浴室、陽台插座依規定需加裝哪種保護裝置？其動作原理為何？</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, 'NFB 保護過載與短路，但無法在小漏電電流時保護人身安全。')">A. 無熔線斷路器（NFB），靠過電流跳脫</button>
+          <button class="quiz-opt" onclick="answer(this, false, 'AFCI 主要偵測電弧故障，非漏電到人體的情境。')">B. 電弧故障斷路器（AFCI），靠電弧辨識</button>
+          <button class="quiz-opt" onclick="answer(this, true, '漏電斷路器利用克希荷夫定律，正常時IA=IB，若人體觸電使電流不平衡（IA≠IB），ZCT偵測後立即跳脫，保護人身安全。')">C. 漏電斷路器，偵測電流不平衡（克希荷夫定律）</button>
+          <button class="quiz-opt" onclick="answer(this, false, '溫度保護器用於馬達過熱保護，非插座漏電保護。')">D. 溫度保護器，靠溫度感應跳脫</button>
+        </div>
+        <div class="quiz-hint"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC 2: 鋰電池 -->
+  <div class="topic-section" id="topic-1">
+    <div class="topic-header">
+      <h2>🔋 鋰電池火災調查</h2>
+      <p>講師：朱少龍 ｜ 熱失控機制、調查流程、BMS 保護裝置</p>
+    </div>
+    <a class="nlm-link" href="https://notebooklm.google.com/notebook/72726958-d657-40ea-8dd5-03665d6f4485" target="_blank">📓 開啟 NotebookLM 筆記本</a>
+
+    <div class="infographic-container">
+      <h3>📊 資訊圖表</h3>
+      <img src="images/02_鋰電池火災調查.jpg" alt="鋰電池火災調查資訊圖表" onclick="openLightbox(this.src)">
+    </div>
+
+    <div class="key-points">
+      <div class="key-card">
+        <h4>🔥 熱失控反應流程</h4>
+        <ul>
+          <li>過充 → 鋰枝晶生長</li>
+          <li>正負極微短路 → 溫度升高</li>
+          <li>PTC 安全裝置失效</li>
+          <li>電解液熱裂解產氣</li>
+          <li>外殼/排氣閥爆裂</li>
+          <li>氧氣進入 → 起火爆炸</li>
+        </ul>
+      </div>
+      <div class="key-card">
+        <h4>⚡ 可燃性材料（危險！）</h4>
+        <ul>
+          <li>電解質：有機碳酸酯（可燃）</li>
+          <li>隔離膜 PE：熔點 135℃（可燃）</li>
+          <li>隔離膜 PP：熔點 165℃（可燃）</li>
+          <li>正極鋰氧化合物（占40%）</li>
+        </ul>
+      </div>
+      <div class="key-card">
+        <h4>🔍 8步驟調查流程</h4>
+        <ul>
+          <li>① 確認充電狀態</li>
+          <li>② 電池芯規格確認</li>
+          <li>③ 取得同型品比對</li>
+          <li>④ 同型品濫用測試</li>
+          <li>⑤ X光/CT非破壞分析</li>
+          <li>⑥ 拆解破壞性分析</li>
+          <li>⑦ 顯微鏡拍照紀錄</li>
+          <li>⑧ SEM/EDS元素分析</li>
+        </ul>
+      </div>
+      <div class="key-card">
+        <h4>🧪 鋰電池種類安全性</h4>
+        <ul>
+          <li>磷酸鋰鐵（LFP）：安全性最高</li>
+          <li>鈦酸鋰（LTO）：安全性高</li>
+          <li>三元 NMC/NCA：安全性差</li>
+          <li>18650 正常內阻：20~65 mΩ</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="quiz-section">
+      <h3>📝 形成性評量</h3>
+      <div class="quiz-item">
+        <p>① 鋰電池熱失控（Thermal Runaway）的起始觸發機制最常見的是？</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, '電池外殼破裂是熱失控後期的結果，不是起始原因。')">A. 電池外殼破裂導致空氣進入</button>
+          <button class="quiz-opt" onclick="answer(this, true, '過充使鋰原子堆積在負極，長出樹枝狀鋰枝晶，刺穿隔離膜造成正負極微短路，溫度升高後觸發熱失控連鎖反應。')">B. 過充導致鋰枝晶生長刺穿隔離膜</button>
+          <button class="quiz-opt" onclick="answer(this, false, 'BMS 失效是致災因素之一，但不是熱失控的物理起始機制。')">C. BMS 電路板燒毀</button>
+          <button class="quiz-opt" onclick="answer(this, false, '電解液洩漏是熱失控的中期現象，不是最初觸發機制。')">D. 電解液洩漏接觸火源</button>
+        </div>
+        <div class="quiz-hint"></div>
+      </div>
+      <div class="quiz-item">
+        <p>② 進行鋰電池火災調查時，應優先採用非破壞性分析而非直接拆解，主要原因為何？</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, '費用不是優先非破壞性分析的主要原因。')">A. 非破壞性分析費用較低</button>
+          <button class="quiz-opt" onclick="answer(this, false, '速度快是優點，但不是最主要原因。')">B. 非破壞性分析速度較快</button>
+          <button class="quiz-opt" onclick="answer(this, true, '直接拆解可能破壞或移動電池內部的短路點、異物、金屬毛刺等關鍵物證。X光/CT掃描可先確認內部結構和異常位置，再決定拆解方式。')">C. 保全內部物證完整性，避免拆解破壞短路點等關鍵證據</button>
+          <button class="quiz-opt" onclick="answer(this, false, '法規並未明文規定必須先做非破壞性分析。')">D. 法規強制規定分析順序</button>
+        </div>
+        <div class="quiz-hint"></div>
+      </div>
+      <div class="quiz-item">
+        <p>③ 下列哪種鋰電池正極材料安全性最高，最適合用於電動車大容量電池組？</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, '鈷酸鋰能量密度高但安全性差，壽命也較短。')">A. 鈷酸鋰（LiCoO₂）</button>
+          <button class="quiz-opt" onclick="answer(this, false, '三元電池能量密度高但無法承受穿刺過充，安全性差。')">B. 鋰三元（NMC/NCA）</button>
+          <button class="quiz-opt" onclick="answer(this, true, '磷酸鋰鐵循環壽命長、熱穩定性佳、安全性高，是目前電動巴士、儲能系統最常用的選擇，缺點是體積較大、低溫性能較差。')">C. 磷酸鋰鐵（LiFePO₄）</button>
+          <button class="quiz-opt" onclick="answer(this, false, '錳酸鋰在高溫下壽命衰減嚴重，不適合長期使用。')">D. 錳酸鋰（LiMn₂O₄）</button>
+        </div>
+        <div class="quiz-hint"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC 3: 太陽光電 -->
+  <div class="topic-section" id="topic-2">
+    <div class="topic-header">
+      <h2>☀️ 太陽光電火災調查</h2>
+      <p>115年火調班 ｜ PV 系統架構、電弧故障、MC4 連接器危害</p>
+    </div>
+    <a class="nlm-link" href="https://notebooklm.google.com/notebook/72726958-d657-40ea-8dd5-03665d6f4485" target="_blank">📓 開啟 NotebookLM 筆記本</a>
+
+    <div class="infographic-container">
+      <h3>📊 資訊圖表</h3>
+      <img src="images/03_太陽光電火災調查.jpg" alt="太陽光電火災調查資訊圖表" onclick="openLightbox(this.src)">
+    </div>
+
+    <div class="key-points">
+      <div class="key-card">
+        <h4>📊 主要起火零組件（TÜV）</h4>
+        <ul>
+          <li>逆變器（Inverter）：25%</li>
+          <li>連接器（Connector）：24%</li>
+          <li>接線盒（Junction Box）：19%</li>
+          <li>模組/電纜/保險絲：其餘</li>
+        </ul>
+      </div>
+      <div class="key-card">
+        <h4>⚠️ MC4 仿製品危害</h4>
+        <ul>
+          <li>仿製品無 UL/TUV 認證</li>
+          <li>接觸面粗糙 → 電阻增大</li>
+          <li>仿×仿：5分鐘 → 冒煙（>200℃）</li>
+          <li>原廠×原廠：5分鐘 → 無變化（135℃）</li>
+          <li>鑑識重點：確認連接器品牌</li>
+        </ul>
+      </div>
+      <div class="key-card">
+        <h4>🔌 直流電弧特性</h4>
+        <ul>
+          <li>PV 電壓可達 300~1,000V</li>
+          <li>直流電弧溫度比交流更高</li>
+          <li>維持至電源中斷為止</li>
+          <li>串聯電弧：主要火災引火源</li>
+          <li>並聯電弧：電纜被咬破/劣化</li>
+        </ul>
+      </div>
+      <div class="key-card">
+        <h4>🔍 現場常見缺陷</h4>
+        <ul>
+          <li>熱斑（Hot Spot）：遮蔽造成</li>
+          <li>蝸牛紋：Cell Crack 電池破裂</li>
+          <li>燃燒產物：苯、甲苯等毒氣</li>
+          <li>系統電壓 80V 以上須裝 AFCI</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="quiz-section">
+      <h3>📝 形成性評量</h3>
+      <div class="quiz-item">
+        <p>① 根據德國 TÜV 統計，太陽光電系統中起火比率最高的零組件為何？</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, '太陽能模組本身起火比率並非最高。')">A. 太陽能模組（PV Module）</button>
+          <button class="quiz-opt" onclick="answer(this, true, '逆變器（Inverter）佔25%為最高，其次是連接器24%，接線盒19%。逆變器內部含大量電子元件，長時間發熱是主因。')">B. 逆變器（Inverter）25%</button>
+          <button class="quiz-opt" onclick="answer(this, false, 'MC4連接器雖是常見起火點（24%），但排名第二。')">C. MC4 連接器 24%</button>
+          <button class="quiz-opt" onclick="answer(this, false, '電纜起火比率相對較低。')">D. PV 電纜</button>
+        </div>
+        <div class="quiz-hint"></div>
+      </div>
+      <div class="quiz-item">
+        <p>② PV 系統的直流電弧火災比交流電更難控制，主要原因為何？</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, '直流電壓雖可能較高，但危險性的主因不只是電壓。')">A. 直流電壓比交流電壓更高</button>
+          <button class="quiz-opt" onclick="answer(this, false, '直流電流並不必然大於交流電流。')">B. 直流電流比交流電流更大</button>
+          <button class="quiz-opt" onclick="answer(this, true, '交流電每秒過零點60次，電弧在過零點時自然熄滅；直流電無過零點，電弧會持續燃燒直到電源中斷或接點完全燒毀，因此更難熄滅。')">C. 直流電無過零點，電弧持續燃燒不自然熄滅</button>
+          <button class="quiz-opt" onclick="answer(this, false, '溫度高是結果，根本原因是直流電弧無法自然熄滅。')">D. 直流電弧溫度比交流高10倍</button>
+        </div>
+        <div class="quiz-hint"></div>
+      </div>
+      <div class="quiz-item">
+        <p>③ 太陽光電模組出現「熱斑（Hot Spot）」的根本原因為何？應如何預防？</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, '電纜老化造成的是接觸不良問題，不是熱斑的直接原因。')">A. 電纜老化造成電流過大</button>
+          <button class="quiz-opt" onclick="answer(this, true, '串聯電路中某電池被遮蔽（樹枝、鳥糞、烏雲）或有缺陷，該電池形成高內阻，電流通過時溫升遠高於其他電池，出現燒壞暗斑。旁路二極體可提供旁路路徑預防。')">B. 串聯中某電池遮蔽/缺陷形成高內阻，電流集中發熱</button>
+          <button class="quiz-opt" onclick="answer(this, false, '逆變器過熱是逆變器本身的問題，非模組熱斑。')">C. 逆變器過熱傳導至模組</button>
+          <button class="quiz-opt" onclick="answer(this, false, 'MC4連接器問題會造成接觸電阻增大，但不是熱斑的原因。')">D. MC4 連接器接觸不良</button>
+        </div>
+        <div class="quiz-hint"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC 4: 電動車 -->
+  <div class="topic-section" id="topic-3">
+    <div class="topic-header">
+      <h2>🚗 電動車構造與火災調查</h2>
+      <p>講師：王得安博士（南開科技大學）｜ BEV/HEV/PHEV、高壓電安全、救援要點</p>
+    </div>
+    <a class="nlm-link" href="https://notebooklm.google.com/notebook/72726958-d657-40ea-8dd5-03665d6f4485" target="_blank">📓 開啟 NotebookLM 筆記本</a>
+
+    <div class="infographic-container">
+      <h3>📊 資訊圖表</h3>
+      <img src="images/04_電動車構造火災調查.jpg" alt="電動車構造與火災調查資訊圖表" onclick="openLightbox(this.src)">
+    </div>
+
+    <div class="key-points">
+      <div class="key-card">
+        <h4>🚗 電動車分類</h4>
+        <ul>
+          <li>BEV：純電動車（無內燃機）</li>
+          <li>HEV：油電混合（無外部充電）</li>
+          <li>PHEV：插電式混合動力</li>
+          <li>REEV：增程式（引擎僅發電）</li>
+          <li>FCEV：氫燃料電池車</li>
+        </ul>
+      </div>
+      <div class="key-card">
+        <h4>🟠 橘色線束識別（高壓！）</h4>
+        <ul>
+          <li>橘色線束 = 高壓電流傳輸線</li>
+          <li>切勿拆卸電池組</li>
+          <li>頂車時不可接觸橘色線路</li>
+          <li>Prius 高壓電池：DC 144V</li>
+          <li>昇壓後最高達 DC 520V</li>
+        </ul>
+      </div>
+      <div class="key-card">
+        <h4>🔴 高壓電切斷 7 步驟</h4>
+        <ul>
+          <li>① 電源 OFF，鑰匙移離</li>
+          <li>② 拆輔助電瓶負極（-）</li>
+          <li>③ 確認絕緣手套完好</li>
+          <li>④ 拆下維修接頭（放口袋）</li>
+          <li>⑤ 等待 10 分鐘放電</li>
+          <li>⑥ 測試器確認電壓為 0V</li>
+          <li>⑦ 絕緣膠帶包覆高壓接頭</li>
+        </ul>
+      </div>
+      <div class="key-card">
+        <h4>🚒 電動車著火救援</h4>
+        <ul>
+          <li>化學反應持續至完全反應</li>
+          <li>需大量用水持續冷卻</li>
+          <li>交流電：連續肌肉痙攣（危）</li>
+          <li>直流電：僅瞬間收縮（較安全）</li>
+          <li>參考消防署緊急救援手冊</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="quiz-section">
+      <h3>📝 形成性評量</h3>
+      <div class="quiz-item">
+        <p>① 電動車救援時，橘色線束代表什麼？救援人員應如何處置？</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, '橘色線束與冷卻液無關，是電氣警示標誌。')">A. 冷卻液管路，需避免破損洩漏</button>
+          <button class="quiz-opt" onclick="answer(this, true, '橘色線束標示高壓電流傳輸線路（電壓可達144~520V）。救援時切勿切割、拉扯或接觸橘色線束，頂車時也不可頂到橘色線路，以防高壓電擊危害。')">B. 高壓電流傳輸線路，切勿接觸或切割</button>
+          <button class="quiz-opt" onclick="answer(this, false, '電動車的高壓電纜不是低壓信號線。')">C. 低壓訊號線，可以剪斷切斷電源</button>
+          <button class="quiz-opt" onclick="answer(this, false, '橘色線束不是緊急排氣管路。')">D. 氫氣排氣管路，需保持通風</button>
+        </div>
+        <div class="quiz-hint"></div>
+      </div>
+      <div class="quiz-item">
+        <p>② Toyota Prius 高壓電切斷程序中，拔下維修接頭後為何要等待至少 10 分鐘？</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, 'BMS 不是需要等待的原因，電容器放電才是。')">A. 等待 BMS 系統完全關機</button>
+          <button class="quiz-opt" onclick="answer(this, true, '高壓轉換器內含大型電容器，儲存高電壓電能。切斷電源後電容器需要時間自行放電，若立即接觸仍可能遭電擊。10分鐘後用750V以上電表確認為0V才安全。')">B. 讓高壓電容器完全放電至 0V</button>
+          <button class="quiz-opt" onclick="answer(this, false, '電池冷卻不是等待的原因。')">C. 等待高壓電池冷卻降溫</button>
+          <button class="quiz-opt" onclick="answer(this, false, '氣體排放不是主要原因。')">D. 等待系統內殘留氣體排出</button>
+        </div>
+        <div class="quiz-hint"></div>
+      </div>
+      <div class="quiz-item">
+        <p>③ 電動車鋰電池著火後，為何難以用一般滅火方式撲滅？</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, '電動車著火不必然需要特殊泡沫，大量水冷卻是標準方式。')">A. 電池化學物質與水反應更劇烈，應使用特殊泡沫</button>
+          <button class="quiz-opt" onclick="answer(this, false, '電池外殼本身並非主要問題，是內部化學反應。')">B. 電池外殼過厚，無法進行冷卻</button>
+          <button class="quiz-opt" onclick="answer(this, true, '熱失控一旦發生，電池內部的氧化還原反應會自給氧氣持續進行，即使隔絕外部氧氣也無法停止，化學反應持續至電池材料完全反應為止，需大量持續用水冷卻。')">C. 熱失控反應自給氧氣持續進行，無法靠隔絕氧氣熄滅</button>
+          <button class="quiz-opt" onclick="answer(this, false, '高壓電雖是危害，但不是難以撲滅的主因。')">D. 高壓電擊讓消防員無法靠近</button>
+        </div>
+        <div class="quiz-hint"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- SIDEBAR TOOLS -->
+<div class="sidebar">
+
+  <!-- TIMER -->
+  <div class="tool-section">
+    <h4>⏱ 計時器</h4>
+    <div id="timer-display">00:00</div>
+    <div class="timer-btns">
+      <button class="tool-btn" onclick="startTimer(60)">1 分</button>
+      <button class="tool-btn" onclick="startTimer(180)">3 分</button>
+      <button class="tool-btn" onclick="startTimer(300)">5 分</button>
+      <button class="tool-btn" onclick="startTimer(600)">10 分</button>
+    </div>
+    <button class="tool-btn" style="margin-top:6px;text-align:center;" onclick="stopTimer()">停止 / 重置</button>
+  </div>
+
+  <!-- DICE -->
+  <div class="tool-section">
+    <h4>🎲 抽籤</h4>
+    <div id="dice-display">—</div>
+    <div class="dice-input">
+      <input type="number" id="dice-min" value="1" min="1" placeholder="從">
+      <input type="number" id="dice-max" value="32" min="1" placeholder="到">
+    </div>
+    <button class="tool-btn" onclick="rollDice()">🎲 抽一位同學</button>
+  </div>
+
+  <!-- DRAWING -->
+  <div class="tool-section">
+    <h4>✏️ 畫筆工具</h4>
+    <button class="tool-btn" id="draw-toggle-btn" onclick="toggleDraw()">開啟畫筆模式</button>
+  </div>
+
+  <!-- NOTEBOOKLM -->
+  <div class="tool-section">
+    <h4>📓 NotebookLM</h4>
+    <a class="tool-btn" href="https://notebooklm.google.com/notebook/72726958-d657-40ea-8dd5-03665d6f4485" target="_blank" style="display:block;text-decoration:none;text-align:left;">開啟筆記本 →</a>
+  </div>
+
+</div>
+</div><!-- /main -->
+
+<!-- DRAWING OVERLAY -->
+<div id="draw-overlay">
+  <canvas id="draw-canvas"></canvas>
+</div>
+<div id="draw-toolbar" style="display:none;">
+  <div class="color-dot active" style="background:#e84118;" onclick="setPenColor('#e84118',this)" title="紅"></div>
+  <div class="color-dot" style="background:#f39c12;" onclick="setPenColor('#f39c12',this)" title="橘"></div>
+  <div class="color-dot" style="background:#2ecc71;" onclick="setPenColor('#2ecc71',this)" title="綠"></div>
+  <div class="color-dot" style="background:#3498db;" onclick="setPenColor('#3498db',this)" title="藍"></div>
+  <div class="color-dot" style="background:#ffffff;" onclick="setPenColor('#ffffff',this)" title="白"></div>
+  <input type="range" id="pen-size" min="2" max="20" value="4" title="筆觸大小">
+  <button onclick="clearCanvas()">清除</button>
+  <button onclick="toggleDraw()">關閉</button>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+// ─── TABS ───────────────────────────────────────────
+function showTopic(n) {
+  document.querySelectorAll('.topic-section').forEach((s,i) => s.classList.toggle('active', i===n));
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===n));
+}
+
+// ─── MODE ────────────────────────────────────────────
+function setMode(m) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.body.classList.toggle('student-mode', m==='student');
+}
+
+// ─── QUIZ ────────────────────────────────────────────
+function answer(btn, correct, hint) {
+  const item = btn.closest('.quiz-item');
+  if (item.dataset.answered) return;
+  item.dataset.answered = '1';
+  item.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) {
+    item.querySelectorAll('.quiz-opt').forEach(b => { if(b.onclick.toString().includes('true')) b.classList.add('correct'); });
+  }
+  const hintEl = item.querySelector('.quiz-hint');
+  hintEl.textContent = '💡 ' + hint;
+  hintEl.style.display = 'block';
+}
+
+// ─── TIMER ───────────────────────────────────────────
+let timerInterval, timerLeft = 0;
+function startTimer(sec) {
+  clearInterval(timerInterval);
+  timerLeft = sec;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timerLeft--;
+    updateTimerDisplay();
+    const d = document.getElementById('timer-display');
+    d.classList.toggle('warn', timerLeft <= 10 && timerLeft > 0);
+    if (timerLeft <= 0) { clearInterval(timerInterval); d.textContent = '時間到！'; }
+  }, 1000);
+}
+function stopTimer() {
+  clearInterval(timerInterval); timerLeft = 0;
+  document.getElementById('timer-display').textContent = '00:00';
+  document.getElementById('timer-display').classList.remove('warn');
+}
+function updateTimerDisplay() {
+  const m = Math.floor(timerLeft/60).toString().padStart(2,'0');
+  const s = (timerLeft%60).toString().padStart(2,'0');
+  document.getElementById('timer-display').textContent = m+':'+s;
+}
+
+// ─── DICE ────────────────────────────────────────────
+function rollDice() {
+  const min = parseInt(document.getElementById('dice-min').value)||1;
+  const max = parseInt(document.getElementById('dice-max').value)||32;
+  const n = Math.floor(Math.random()*(max-min+1))+min;
+  const d = document.getElementById('dice-display');
+  d.textContent = '🎲';
+  setTimeout(()=>{ d.textContent = n+'號'; }, 300);
+}
+
+// ─── DRAWING ─────────────────────────────────────────
+let drawing = false, drawColor = '#e84118', drawCtx;
+function toggleDraw() {
+  const overlay = document.getElementById('draw-overlay');
+  const toolbar = document.getElementById('draw-toolbar');
+  const btn = document.getElementById('draw-toggle-btn');
+  const on = overlay.style.display !== 'block';
+  overlay.style.display = on ? 'block' : 'none';
+  toolbar.style.display = on ? 'flex' : 'none';
+  btn.textContent = on ? '關閉畫筆模式' : '開啟畫筆模式';
+  btn.classList.toggle('active', on);
+  if (on) initCanvas();
+}
+function initCanvas() {
+  const canvas = document.getElementById('draw-canvas');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  drawCtx = canvas.getContext('2d');
+  drawCtx.lineCap = 'round'; drawCtx.lineJoin = 'round';
+  canvas.onmousedown = e => { drawing=true; drawCtx.beginPath(); drawCtx.moveTo(e.clientX, e.clientY); };
+  canvas.onmousemove = e => { if(!drawing) return; drawCtx.strokeStyle=drawColor; drawCtx.lineWidth=document.getElementById('pen-size').value; drawCtx.lineTo(e.clientX,e.clientY); drawCtx.stroke(); };
+  canvas.onmouseup = canvas.onmouseleave = () => drawing=false;
+  canvas.ontouchstart = e => { e.preventDefault(); const t=e.touches[0]; drawing=true; drawCtx.beginPath(); drawCtx.moveTo(t.clientX,t.clientY); };
+  canvas.ontouchmove = e => { e.preventDefault(); if(!drawing) return; const t=e.touches[0]; drawCtx.strokeStyle=drawColor; drawCtx.lineWidth=document.getElementById('pen-size').value; drawCtx.lineTo(t.clientX,t.clientY); drawCtx.stroke(); };
+  canvas.ontouchend = () => drawing=false;
+}
+function setPenColor(c, el) {
+  drawColor = c;
+  document.querySelectorAll('.color-dot').forEach(d=>d.classList.remove('active'));
+  el.classList.add('active');
+}
+function clearCanvas() {
+  if(drawCtx) drawCtx.clearRect(0,0,drawCtx.canvas.width,drawCtx.canvas.height);
+}
+
+// ─── LIGHTBOX ────────────────────────────────────────
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+</script>
+</body>
+</html>
